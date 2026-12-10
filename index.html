@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Right to work tracker</title>
+<meta name="claude:search" content="A UK right to work compliance tracker for recruiters, agencies and HR teams. Keep a register of workers with their check method, start date and permission expiry; it works out follow-up check dates, flags checks done after work started or missing evidence, and shows what is due in the next 90 days. Bold black, white and vermilion layout with a 90-day horizon strip. Also called a right to work register, RTW follow-up tracker or visa expiry tracker.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Sofia+Sans+Condensed:wght@700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: compliance desk — direct, exact, no alarmism.
+   IDEA: the follow-up diary a compliance officer keeps, turned into a live horizon.
+   PICTURE: a 90-day horizon strip with every follow-up due, plus the action list with big day counts.
+   COLOUR and TYPE: white, black, vermilion as the one solid mass; Sofia Sans Condensed 800 + Instrument Sans.
+   LAYOUT: title, action horizon, register table, rules panel. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#120d0b);--ink:light-dark(#111,#f3ece8);--mut:light-dark(#5f5f5f,#b3a6a0);--v:light-dark(#ff4a1c,#ff6a43);--pan:light-dark(#f3f1ef,#1f1714);--rule:light-dark(#d9d5d2,#3a2d28);--ok:light-dark(#1f6b4a,#6fd0a2)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Sofia Sans Condensed","Arial Narrow",sans-serif;font-weight:800;line-height:1.05;margin:0;text-wrap:balance}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+button,.btn{font:500 15px "Instrument Sans",sans-serif;min-height:44px;padding:0 16px;border-radius:3px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+button.pri{background:var(--ink);color:var(--bg)}button.sm{min-height:36px;padding:0 10px;font-size:14px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--v);outline-offset:2px}
+input,select,textarea{font:16px "Instrument Sans",sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:3px;padding:9px 10px;width:100%;min-height:44px}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.nw{white-space:nowrap}
+.small{font-size:13px;color:var(--mut)}.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0!important;padding:3px 0!important;padding-inline-start:8em!important;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+.hd{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;align-items:end}
+.hd h1{font-size:clamp(38px,6vw,56px)}.hd p{margin:10px 0 0;max-width:62ch;color:var(--mut)}
+.kp{display:flex;gap:0;border:1.5px solid var(--ink)}.kp div{padding:10px 16px;border-left:1.5px solid var(--ink)}.kp div:first-child{border-left:0}
+.kp b{display:block;font:800 34px/1 "Sofia Sans Condensed",sans-serif}.kp .hot b{color:var(--v)}
+@media(max-width:520px){.kp{width:100%}.kp div{flex:1;padding:8px 10px}}
+</style>
+<header class="band" style="padding-bottom:12px"><div class="wrap hd">
+  <div>
+    <h1>Right to work tracker</h1>
+    <p>Every worker you've placed, when their next check is due, and which files would not protect you from a fine today.</p>
+  </div>
+  <div class="kp" id="kp"></div>
+</div></header>
+
+<style>
+.hz{background:var(--v);color:#fff;padding:22px max(5vw,16px) 26px}
+.hz h2{font-size:28px;color:#fff}.hz .small{color:#fff;opacity:.85}
+.strip{position:relative;height:118px;margin-top:16px;border-top:2px solid #fff}
+.tick{position:absolute;top:0;height:10px;border-left:1.5px solid #fff}.tick span{position:absolute;top:12px;left:-1px;font-size:13px;white-space:nowrap;transform:translateX(-50%)}
+.tick.first span{transform:none}.tick.last span{transform:translateX(-100%)}
+.dot{position:absolute;width:26px;height:26px;margin-left:-13px;border-radius:50%;background:#fff;color:#111;border:0;padding:0;min-height:0;font:700 12px "Instrument Sans";display:grid;place-items:center;cursor:pointer;box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.dot.od{background:#111;color:#fff}
+</style>
+<section class="hz"><div class="wrap">
+  <h2>The next 90 days</h2>
+  <div class="small" id="hzSub"></div>
+  <div class="strip" id="strip" aria-label="Follow-up checks due in the next 90 days"></div>
+</div></section>
+
+<style>
+.act{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:14px;margin-top:14px}
+.card{border:1.5px solid var(--ink);padding:14px 16px;display:grid;gap:6px;align-content:start}
+.card.red{border-color:var(--v);box-shadow:inset 6px 0 0 var(--v)}
+.card .d{font:800 30px/1 "Sofia Sans Condensed",sans-serif}.card.red .d{color:var(--v)}
+.card h3{font:600 17px "Instrument Sans",sans-serif}.card p{margin:0;font-size:14px}
+.card .row{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.empty{color:var(--mut);padding:10px 0}
+</style>
+<section class="band" style="padding-bottom:8px"><div class="wrap">
+  <h2 style="font-size:32px">Needs action</h2>
+  <div class="small" id="sampleNote">Sample register: fictional workers for a staffing agency. Dates move with today's date.</div>
+  <div class="act" id="act"></div>
+</div></section>
+
+<style>
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0}
+.bar input,.bar select{width:auto;flex:1 1 180px}
+table.reg{width:100%;border-collapse:collapse}
+.reg th{font:600 13px "Instrument Sans";color:var(--mut);text-align:left;padding:8px 10px 8px 0;border-bottom:2px solid var(--ink);white-space:nowrap}
+.reg td{padding:10px 10px 10px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+.st{display:inline-block;font-size:13px;font-weight:600;padding:2px 8px;border-radius:2px;white-space:nowrap;background:var(--pan)}
+.st.red{background:var(--v);color:#fff}.st.ok{color:var(--ok)}
+</style>
+<section class="band" style="padding-top:20px"><div class="wrap">
+  <h2 style="font-size:32px">Register</h2>
+  <div class="bar">
+    <input type="search" id="q" placeholder="Search name, client or role" aria-label="Search">
+    <select id="fs" aria-label="Filter by status"><option value="">All statuses</option><option value="risk">Needs action</option><option value="due">Due in 90 days</option><option value="cont">No follow-up needed</option><option value="left">Left</option></select>
+    <button class="pri" id="add">Add worker</button>
+  </div>
+  <div class="scroll"><table class="reg stack" id="reg"></table></div>
+  <div class="bar">
+    <button id="exp">Copy register as CSV</button>
+    <button id="imp">Import CSV</button>
+    <button id="reset">Reset to sample</button>
+    <span class="small" id="saveNote"></span>
+  </div>
+</div></section>
+
+<style>
+dialog{border:1.5px solid var(--ink);border-radius:4px;padding:0;width:min(640px,94vw);background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+.dlg{padding:20px;display:grid;gap:12px}.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+@media(max-width:520px){.g2{grid-template-columns:minmax(0,1fr)}}
+label.f{display:grid;gap:4px}label.f span{font-size:14px;font-weight:500}
+.chk{display:flex;gap:10px;align-items:center}.chk input{width:22px;min-height:22px;height:22px;accent-color:var(--v)}
+#err{color:var(--v);font-size:14px;min-height:1em}
+textarea{min-height:180px;font:13px/1.4 ui-monospace,Menlo,monospace}
+</style>
+<dialog id="dlg"><form class="dlg" id="frm" method="dialog">
+  <h2 style="font-size:26px" id="dlgT">Add worker</h2>
+  <div class="g2">
+    <label class="f"><span>Name</span><input name="name" required></label>
+    <label class="f"><span>Client or site</span><input name="client"></label>
+    <label class="f"><span>Role</span><input name="role"></label>
+    <label class="f"><span>Engagement</span><select name="eng"></select></label>
+    <label class="f"><span>Start date</span><input type="date" name="start" required></label>
+    <label class="f"><span>Date check done</span><input type="date" name="checked" required></label>
+    <label class="f"><span>Check method</span><select name="method"></select></label>
+    <label class="f"><span>Permission expiry (if time-limited)</span><input type="date" name="expiry"></label>
+    <label class="f"><span>Work restrictions</span><input name="restr" placeholder="e.g. 20 hrs/week in term time"></label>
+    <label class="f"><span>Leaving date</span><input type="date" name="left"></label>
+  </div>
+  <label class="chk"><input type="checkbox" name="copy"> Dated copy of the check result or documents is on file</label>
+  <div id="err"></div>
+  <div style="display:flex;flex-wrap:wrap;gap:8px"><button class="pri" value="save" id="save">Save</button><button value="cancel" formnovalidate>Cancel</button><button type="button" id="del" style="margin-left:auto">Delete</button></div>
+</form></dialog>
+<dialog id="impD"><form class="dlg" method="dialog">
+  <h2 style="font-size:26px">Import CSV</h2>
+  <p class="small" style="margin:0">Columns: name, client, role, engagement, start, checked, method, expiry, restrictions, left, copy. Dates as DD/MM/YYYY or YYYY-MM-DD. Method codes: A, B1, B2, ONLINE, DIGITAL, ECS. Paste the output of "Copy register as CSV" to restore a backup.</p>
+  <textarea id="impT" spellcheck="false" aria-label="CSV to import"></textarea>
+  <div id="impE" style="color:var(--v);font-size:14px"></div>
+  <div style="display:flex;gap:8px"><button class="pri" type="button" id="impGo">Replace register</button><button value="cancel">Cancel</button></div>
+</form></dialog>
+
+<style>
+.rules{border-top:1.5px solid var(--ink)}.rules h2{font-size:28px;margin-bottom:10px}
+.rg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:8px 36px}
+.rg p{margin:0 0 10px;max-width:62ch}.rg b{font-weight:600}
+</style>
+<section class="band rules"><div class="wrap">
+  <h2>Rules this tracker applies</h2>
+  <div class="rg">
+    <div>
+      <p><b>Before work starts.</b> The check must be done before the person starts work. A check dated after the start date gives no statutory excuse for that period.</p>
+      <p><b>No follow-up needed:</b> List A documents (e.g. British or Irish passport), digital checks of British or Irish passports through a certified provider, and online checks showing settled status.</p>
+      <p><b>Follow-up by the expiry date:</b> List B Group 1 documents and online checks showing time-limited permission. The tracker sets the follow-up date to the permission expiry.</p>
+    </div>
+    <div>
+      <p><b>Follow-up within six months:</b> List B Group 2 checks and Employer Checking Service checks, which rely on a Positive Verification Notice. The tracker counts six months from the check date.</p>
+      <p><b>Who's covered:</b> from 1 October 2026 the scheme also covers people on worker contracts, individual subcontractors and people who find work through online platforms, not just employees.</p>
+      <p><b>Keep copies</b> for the whole engagement and for two years after it ends, then destroy them. Maximum civil penalty: £45,000 per illegal worker for a first breach, £60,000 for a repeat breach.</p>
+    </div>
+  </div>
+  <p class="small">Based on the Home Office employer's guide to right to work checks (1 October 2026 edition). A reminder tool, not legal advice. Check everyone the same way, whatever their nationality or background.</p>
+</div></section>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const M={A:'Manual: List A document',B1:'Manual: List B Group 1',B2:'Manual: List B Group 2 (PVN)',ONLINE:'Home Office online check (share code)',DIGITAL:'Certified digital check (British/Irish passport)',ECS:'Employer Checking Service (PVN)'};
+const E=['Employee','Agency worker','Worker contract','Individual subcontractor','Platform worker'];
+const now=new Date(),TODAY=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/864e5;
+const iso=n=>new Date(n*864e5).toISOString().slice(0,10);
+const fmt=n=>n==null?'':new Date(n*864e5).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
+const pD=s=>{s=String(s||'').trim();if(!s)return null;let m=s.match(/^(\d{4})-(\d{2})-(\d{2})/);if(m)return Date.UTC(+m[1],m[2]-1,+m[3])/864e5;
+  m=s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})$/);if(m){let y=+m[3];if(y<100)y+=2000;return Date.UTC(y,m[2]-1,+m[1])/864e5}return null};
+const addM=(n,k)=>{const d=new Date(n*864e5);const t=Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+k,d.getUTCDate());return t/864e5};
+
+function sample(){const t=TODAY,r=(name,client,role,eng,s,c,method,x,restr,left,copy)=>({id:Math.random().toString(36).slice(2),name,client,role,eng,start:t+s,checked:t+c,method,expiry:x==null?null:t+x,restr,left:left==null?null:t+left,copy});
+  return[r('Amara Okafor','Riverside Care Home','Care assistant','Agency worker',-420,-424,'ONLINE',12,'',null,true),
+    r('Tomasz Nowak','Hayes Distribution','Warehouse operative','Agency worker',-200,-203,'ONLINE',-3,'',null,true),
+    r('Priya Raman','Slough Medical Centre','Receptionist','Employee',-150,-152,'B2',null,'',null,true),
+    r('Daniel Mensah','Hayes Distribution','Forklift driver','Agency worker',-95,-90,'A',null,'',null,true),
+    r('Li Wei','Thames Valley University','Lab technician','Worker contract',-60,-61,'ONLINE',41,'20 hrs/week in term time',null,true),
+    r('Sofia Rossi','Riverside Care Home','Senior carer','Agency worker',-700,-702,'ONLINE',null,'',null,true),
+    r('James Carter','Head office','Recruitment consultant','Employee',-900,-901,'DIGITAL',null,'',null,true),
+    r('Fatima Haidari','QuickDrop app','Courier','Platform worker',-40,-42,'ECS',null,'',null,false),
+    r('Mehmet Yilmaz','Hayes Distribution','Picker','Agency worker',-30,-31,'B1',70,'',null,true),
+    r('Grace Adeyemi','Slough Medical Centre','Healthcare assistant','Agency worker',-1000,-1001,'ONLINE',null,'',-760,true),
+    r('Oliver Hughes','Brightwell Builders','Electrician','Individual subcontractor',-20,-21,'A',null,'',null,true)]}
+
+let W=[];const KEY='rtw-register-v1';
+try{const s=localStorage.getItem(KEY);if(s)W=JSON.parse(s)}catch(e){}
+const isSample=()=>{try{return!localStorage.getItem(KEY)}catch(e){return true}};
+if(!W.length)W=sample();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(W));$('#saveNote').textContent='Saved in this browser only. Copy as CSV to back up or move it.'}catch(e){$('#saveNote').textContent='This browser is not saving changes. Copy as CSV before you leave.'}}
+
+function assess(w){const out={issues:[],due:null,kind:'cont'};
+  if(w.checked!=null&&w.start!=null&&w.checked>w.start)out.issues.push('Check done '+(w.checked-w.start)+' days after start: no statutory excuse for that period');
+  if(!w.copy)out.issues.push('No dated copy on file: the excuse can\'t be shown');
+  if(w.method==='B2'||w.method==='ECS'){out.due=addM(w.checked,6);out.kind='six'}
+  else if(w.method==='B1'||(w.method==='ONLINE'&&w.expiry!=null)){out.kind='exp';out.due=w.expiry;if(w.expiry==null)out.issues.push('Time-limited permission but no expiry date recorded')}
+  if(w.left!=null){out.kind='left';out.due=null;out.issues=[];const until=addM(w.left,24);out.retain=until;if(until<TODAY)out.issues.push('Retention period over: destroy the copies securely')}
+  out.days=out.due==null?null:out.due-TODAY;
+  out.red=out.issues.length>0||(out.days!=null&&out.days<=28);
+  out.scope=w.eng!=='Employee'&&w.eng!=='Agency worker'&&w.start>=Date.UTC(2026,9,1)/864e5;
+  return out}
+
+function status(a){if(a.kind==='left')return a.issues.length?['Destroy copies','red']:['Left: keep until '+fmt(a.retain),''];
+  if(a.issues.length)return['No statutory excuse','red'];
+  if(a.days==null)return['No follow-up needed','ok'];
+  if(a.days<0)return['Overdue by '+(-a.days)+' days','red'];
+  if(a.days<=28)return['Due in '+a.days+' days','red'];
+  if(a.days<=90)return['Due in '+a.days+' days',''];
+  return['Next check '+fmt(a.due),'ok']}
+
+function emailText(w,a){return`Subject: Your right to work check: action needed by ${fmt(a.due)}
+
+Hi ${w.name.split(' ')[0]},
+
+Our records show that your current permission to work in the UK ${a.kind==='six'?'is being checked with the Home Office':'ends on '+fmt(a.due)}. To keep you working on your assignment${w.client?' at '+w.client:''} without a break, we need to repeat your right to work check before ${fmt(a.due)}.
+
+Please send us a new share code from GOV.UK ("Prove your right to work to an employer"), or let us know if you have a pending application so we can check it with the Home Office.
+
+Thank you,`}
+
+function render(){const A=W.map(w=>[w,assess(w)]),q=$('#q').value.trim().toLowerCase(),fs=$('#fs').value;
+  const live=A.filter(([w,a])=>a.kind!=='left'),risk=A.filter(([w,a])=>a.issues.length||(a.days!=null&&a.days<0)),due=live.filter(([w,a])=>a.days!=null&&a.days>=0&&a.days<=90);
+  $('#kp').innerHTML=[['Active',live.length,''],['Needs action',risk.length,risk.length?'hot':''],['Due ≤ 90 days',due.length,'']].map(([l,v,c])=>`<div class="${c}"><b>${v}</b><span class="small">${l}</span></div>`).join('');
+  $('#sampleNote').style.display=isSample()?'':'none';
+  // horizon
+  const hz=live.filter(([w,a])=>a.days!=null&&a.days<=90).sort((x,y)=>x[1].days-y[1].days);
+  $('#hzSub').textContent=hz.length?hz.length+' follow-up check'+(hz.length>1?'s':'')+' due by '+fmt(TODAY+90)+(hz.some(([w,a])=>a.days<0)?'. Black dots are already overdue.':'.'):'No follow-up checks due in the next 90 days.';
+  const pos=d=>Math.max(0,Math.min(90,d))/90*100,lanes=[];
+  $('#strip').innerHTML=[0,30,60,90].map((d,i)=>`<div class="tick${i==0?' first':i==3?' last':''}" style="left:${pos(d)}%"><span>${d==0?'Today':fmt(TODAY+d).replace(/ \d{4}$/,'')}</span></div>`).join('')+
+    hz.map(([w,a])=>{const p=pos(a.days);let l=0;while(lanes[l]!=null&&p-lanes[l]<4)l++;lanes[l]=p;const ini=w.name.split(' ').map(s=>s[0]).join('').slice(0,2);
+      return`<button class="dot${a.days<0?' od':''}" style="left:${p}%;top:${40+l*30}px" title="${esc(w.name+': '+status(a)[0])}" aria-label="${esc(w.name+': '+status(a)[0])}" data-edit="${esc(w.id)}">${esc(ini)}</button>`}).join('');
+  // actions
+  const act=A.filter(([w,a])=>a.red).sort((x,y)=>(x[1].issues.length?-1e4:0)+(x[1].days??0)-((y[1].issues.length?-1e4:0)+(y[1].days??0)));
+  $('#act').innerHTML=act.length?act.map(([w,a])=>{const[s]=status(a);
+    return`<div class="card red"><div class="d">${esc(s)}</div><h3>${esc(w.name)}</h3><p class="small">${esc([w.role,w.client,w.eng].filter(Boolean).join(' · '))}</p>
+    ${a.issues.map(i=>`<p>${esc(i)}</p>`).join('')}${a.due!=null&&!a.issues.length?`<p>${esc(M[w.method])}. Follow-up check by ${fmt(a.due)}.</p>`:''}
+    <div class="row">${a.due!=null&&a.kind!=='left'?`<button class="sm" data-mail="${esc(w.id)}">Copy reminder email</button>`:''}<button class="sm" data-edit="${esc(w.id)}">Update record</button></div></div>`}).join(''):'<p class="empty">Nothing needs action. Every file has a statutory excuse and no follow-up is due in the next four weeks.</p>';
+  // register
+  const rows=A.filter(([w,a])=>(!q||[w.name,w.client,w.role].join(' ').toLowerCase().includes(q))&&
+    (!fs||(fs==='risk'&&(a.issues.length||(a.days!=null&&a.days<0)))||(fs==='due'&&a.kind!=='left'&&a.days!=null&&a.days>=0&&a.days<=90)||(fs==='cont'&&a.kind==='cont')||(fs==='left'&&a.kind==='left')))
+    .sort((x,y)=>(x[1].kind==='left')-(y[1].kind==='left')||(x[1].days??1e5)-(y[1].days??1e5));
+  $('#reg').innerHTML=`<thead><tr><th>Name</th><th>Client · role</th><th>Engagement</th><th>Started</th><th>Checked</th><th>Method</th><th>Follow-up</th><th>Status</th><th></th></tr></thead><tbody>`+
+    (rows.length?rows.map(([w,a])=>{const[s,c]=status(a);return`<tr><td><b>${esc(w.name)}</b>${w.restr?`<div class="small">${esc(w.restr)}</div>`:''}</td><td>${esc(w.client)}<div class="small">${esc(w.role)}</div></td><td>${esc(w.eng)}${a.scope?'<div class="small">In scope since 1 Oct 2026</div>':''}</td><td class="nw">${fmt(w.start)}</td><td class="nw">${fmt(w.checked)}</td><td>${esc(M[w.method]||w.method)}</td><td class="nw">${a.due!=null?fmt(a.due):'None'}</td><td><span class="st ${c}">${esc(s)}</span></td><td><button class="sm" data-edit="${esc(w.id)}">Edit</button></td></tr>`}).join(''):'<tr><td colspan="9" class="empty">No workers match.</td></tr>')+'</tbody>'}
+
+// dialog
+const dlg=$('#dlg'),frm=$('#frm'),F=frm.elements;let editing=null;
+F.eng.innerHTML=E.map(e=>`<option>${e}</option>`).join('');F.method.innerHTML=Object.entries(M).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join('');
+function open(id){editing=W.find(w=>w.id===id)||null;const w=editing||{name:'',client:'',role:'',eng:'Agency worker',start:TODAY,checked:TODAY,method:'ONLINE',expiry:null,restr:'',left:null,copy:true};
+  $('#dlgT').textContent=editing?'Edit '+w.name:'Add worker';$('#del').style.display=editing?'':'none';$('#err').textContent='';
+  for(const k of['name','client','role','restr'])frm[k].value=w[k]||'';F.eng.value=w.eng;F.method.value=w.method;
+  for(const k of['start','checked','expiry','left'])frm[k].value=w[k]==null?'':iso(w[k]);F.copy.checked=!!w.copy;dlg.showModal()}
+$('#save').addEventListener('click',e=>{if(!frm.reportValidity())return;e.preventDefault();
+  const v={name:F.name.value.trim(),client:F.client.value.trim(),role:F.role.value.trim(),eng:F.eng.value,method:F.method.value,restr:F.restr.value.trim(),copy:F.copy.checked,start:pD(F.start.value),checked:pD(F.checked.value),expiry:pD(F.expiry.value),left:pD(F.left.value)};
+  if(v.method==='B1'&&v.expiry==null){$('#err').textContent='List B Group 1 documents always have an expiry date. Add it so the follow-up can be scheduled.';return}
+  if(editing)Object.assign(editing,v);else W.push({id:Math.random().toString(36).slice(2),...v});save();dlg.close();render()});
+$('#del').addEventListener('click',()=>{if(!editing)return;if($('#del').dataset.sure!=='1'){$('#del').dataset.sure='1';$('#del').textContent='Tap again to delete';return}
+  W=W.filter(w=>w!==editing);$('#del').dataset.sure='';$('#del').textContent='Delete';save();dlg.close();render()});
+dlg.addEventListener('close',()=>{$('#del').dataset.sure='';$('#del').textContent='Delete'});
+
+document.addEventListener('click',async e=>{const ed=e.target.closest('[data-edit]'),ml=e.target.closest('[data-mail]');
+  if(ed)open(ed.dataset.edit);
+  if(ml){const w=W.find(x=>x.id===ml.dataset.mail);try{await navigator.clipboard.writeText(emailText(w,assess(w)));ml.textContent='Copied'}catch(err){ml.textContent='Copy blocked'}setTimeout(()=>ml.textContent='Copy reminder email',1500)}});
+$('#add').addEventListener('click',()=>open(null));
+$('#q').addEventListener('input',render);$('#fs').addEventListener('change',render);
+const cq=s=>{s=String(s??'');return/[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
+$('#exp').addEventListener('click',async e=>{const b=e.currentTarget,t='name,client,role,engagement,start,checked,method,expiry,restrictions,left,copy\n'+W.map(w=>[w.name,w.client,w.role,w.eng,iso(w.start),iso(w.checked),w.method,w.expiry==null?'':iso(w.expiry),w.restr,w.left==null?'':iso(w.left),w.copy?'yes':'no'].map(cq).join(',')).join('\n');
+  try{await navigator.clipboard.writeText(t);b.textContent='Copied'}catch(err){b.textContent='Copy blocked'}setTimeout(()=>b.textContent='Copy register as CSV',1500)});
+function csv(t){const out=[];let row=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];
+  if(q){if(c=='"'){if(t[i+1]=='"'){f+='"';i++}else q=false}else f+=c}else if(c=='"')q=true;else if(c==','){row.push(f);f=''}
+  else if(c=='\n'||c=='\r'){if(c=='\r'&&t[i+1]=='\n')i++;row.push(f);out.push(row);row=[];f=''}else f+=c}
+  if(f||row.length){row.push(f);out.push(row)}return out.filter(r=>r.some(x=>x.trim()))}
+$('#imp').addEventListener('click',()=>{$('#impE').textContent='';$('#impD').showModal()});
+$('#impGo').addEventListener('click',()=>{try{const r=csv($('#impT').value);if(r.length<2)throw new Error('Paste a header row and at least one worker.');
+  const h=r[0].map(x=>x.trim().toLowerCase()),ix=k=>h.indexOf(k);if(ix('name')<0||ix('start')<0||ix('checked')<0||ix('method')<0)throw new Error('Needs at least name, start, checked and method columns.');
+  const g=(x,k)=>ix(k)<0?'':(x[ix(k)]||'').trim();
+  const nw=r.slice(1).map((x,i)=>{const m=g(x,'method').toUpperCase(),s=pD(g(x,'start')),c=pD(g(x,'checked'));if(!M[m])throw new Error('Row '+(i+2)+': unknown method "'+g(x,'method')+'"');if(s==null||c==null)throw new Error('Row '+(i+2)+': start and checked need dates');
+    return{id:Math.random().toString(36).slice(2),name:g(x,'name'),client:g(x,'client'),role:g(x,'role'),eng:E.includes(g(x,'engagement'))?g(x,'engagement'):'Employee',start:s,checked:c,method:m,expiry:pD(g(x,'expiry')),restr:g(x,'restrictions'),left:pD(g(x,'left')),copy:!/^(no|n|false|0)$/i.test(g(x,'copy'))}});
+  W=nw;save();$('#impD').close();render()}catch(err){$('#impE').textContent=err.message}});
+$('#reset').addEventListener('click',()=>{W=sample();try{localStorage.removeItem(KEY)}catch(e){}$('#saveNote').textContent='';render()});
+render();
+}
+</script>
+</body>
+</html>

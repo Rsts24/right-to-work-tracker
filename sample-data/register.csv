@@ -1,0 +1,12 @@
+name,client,role,engagement,start,checked,method,expiry,restrictions,left,copy
+Amara Okafor,Riverside Care Home,Care assistant,Agency worker,2025-10-16,2025-10-12,ONLINE,2026-12-22,,,yes
+Tomasz Nowak,Hayes Distribution,Warehouse operative,Agency worker,2026-05-24,2026-05-21,ONLINE,2026-12-07,,,yes
+Priya Raman,Slough Medical Centre,Receptionist,Employee,2026-07-13,2026-07-11,B2,,,,yes
+Daniel Mensah,Hayes Distribution,Forklift driver,Agency worker,2026-09-06,2026-09-11,A,,,,yes
+Li Wei,Thames Valley University,Lab technician,Worker contract,2026-10-11,2026-10-10,ONLINE,2027-01-20,20 hrs/week in term time,,yes
+Sofia Rossi,Riverside Care Home,Senior carer,Agency worker,2025-01-09,2025-01-07,ONLINE,,,,yes
+James Carter,Head office,Recruitment consultant,Employee,2024-06-23,2024-06-22,DIGITAL,,,,yes
+Fatima Haidari,QuickDrop app,Courier,Platform worker,2026-10-31,2026-10-29,ECS,,,,no
+Mehmet Yilmaz,Hayes Distribution,Picker,Agency worker,2026-11-10,2026-11-09,B1,2027-02-18,,,yes
+Grace Adeyemi,Slough Medical Centre,Healthcare assistant,Agency worker,2024-03-15,2024-03-14,ONLINE,,,2024-11-10,yes
+Oliver Hughes,Brightwell Builders,Electrician,Individual subcontractor,2026-11-20,2026-11-19,A,,,,yes
